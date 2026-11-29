@@ -1,5 +1,5 @@
 import cn from 'classnames'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { box } from '@companix/utils-browser'
 import { getInitialsFontSize } from './helpers'
 import { AvatarSize } from './types'
@@ -8,6 +8,24 @@ import { AvatarSize } from './types'
  * Размер по умолчанию.
  */
 const defaultSize = 24
+
+/**
+ * Пауза перед повторной загрузкой картинки, мс: сбой бывает коротким — сервер перезапускается (несколько секунд), сеть
+ * мигнула.
+ */
+const retryDelay = 6000
+
+/**
+ * Загрузка картинки одного источника.
+ */
+interface ImageLoad {
+  source: string | undefined
+  /**
+   * Номер попытки — ключ `<img>`: повторная попытка — новый элемент и новый запрос.
+   */
+  attempt: number
+  status: 'pending' | 'loaded' | 'failed'
+}
 
 export interface AvatarProps extends React.ImgHTMLAttributes<HTMLElement> {
   /**
@@ -23,7 +41,7 @@ export interface AvatarProps extends React.ImgHTMLAttributes<HTMLElement> {
    */
   noBorder?: boolean
   /**
-   * Фолбек на случай, если картинка не прогрузилась.
+   * Фолбек на время загрузки картинки и на случай, если она не прогрузилась.
    * Предпочтительней использовать иконки из `@companix/icons`.
    * Может перекрывать `children`.
    */
@@ -31,7 +49,7 @@ export interface AvatarProps extends React.ImgHTMLAttributes<HTMLElement> {
   /**
    * Инициалы пользователя.
    *
-   * > Note: Если аватарка не прогрузится, то пользователь увидит инициалы.
+   * > Note: Пока аватарка грузится или если она не прогрузится, пользователь видит инициалы.
    *
    * > ⚠️ Перебивает `fallbackIcon`.
    */
@@ -57,10 +75,25 @@ export const Avatar = ({
 }: AvatarProps) => {
   const source = src || srcSet
 
-  // источник, который не загрузился (404, нет сети): вместо пустого круга — инициалы или иконка, как у ImageBase VKUI;
-  // новый `src` снова пробует загрузку без эффекта сброса
-  const [failedSource, setFailedSource] = useState<string>()
-  const hasSrc = Boolean(source) && failedSource !== source
+  // загрузка помнит свой источник: новый `src` начинает с первой попытки без эффекта сброса
+  const [load, setLoad] = useState<ImageLoad>({ source, attempt: 0, status: 'pending' })
+  const current: ImageLoad = load.source === source ? load : { source, attempt: 0, status: 'pending' }
+
+  // картинка не загрузилась (сеть, 404) — одна повторная попытка через паузу, до неё и после второй неудачи — заглушка
+  const isRetryPending = current.status === 'failed' && current.attempt === 0
+  const isImageShown = Boolean(source) && current.status !== 'failed'
+
+  useEffect(() => {
+    if (!isRetryPending) {
+      return
+    }
+
+    const timeout = setTimeout(() => {
+      setLoad({ source, attempt: 1, status: 'pending' })
+    }, retryDelay)
+
+    return () => clearTimeout(timeout)
+  }, [isRetryPending, source])
 
   const _fallbackIcon = initials ? (
     <div className="avatar-initials" style={{ fontSize: getInitialsFontSize(size) }}>
@@ -70,12 +103,16 @@ export const Avatar = ({
     fallbackIconProp
   )
 
-  const fallbackIcon = !hasSrc ? _fallbackIcon : null
+  // заглушка лежит под картинкой, пока та грузится, — вместо пустого круга; загруженная убирает её, чтобы заглушка не
+  // просвечивала сквозь прозрачные места
+  const fallbackIcon = current.status !== 'loaded' ? _fallbackIcon : null
 
   return (
     <div className={cn('avatar', className)} style={box(size)}>
-      {hasSrc && (
+      {fallbackIcon && <div className="avatar-icon">{fallbackIcon}</div>}
+      {isImageShown && (
         <img
+          key={`avatar-image-${current.attempt}`}
           alt={alt}
           className="avatar-image"
           crossOrigin={crossOrigin}
@@ -86,10 +123,10 @@ export const Avatar = ({
           src={src}
           srcSet={srcSet}
           useMap={useMap}
-          onError={() => setFailedSource(source)}
+          onLoad={() => setLoad({ ...current, status: 'loaded' })}
+          onError={() => setLoad({ ...current, status: 'failed' })}
         />
       )}
-      {fallbackIcon && <div className="avatar-icon">{fallbackIcon}</div>}
       {children && <div className="avatar-content">{children}</div>}
       {!noBorder && <div className="avatar-border" />}
     </div>

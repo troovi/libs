@@ -13,6 +13,8 @@
   @include mixins.use-styles(avatar);
 
   &-image {
+    // позиционирована, как и заглушка перед ней в разметке, — поэтому рисуется поверх заглушки, пока та не убрана
+    position: relative;
     object-fit: cover;
     display: block;
     width: 100%;
