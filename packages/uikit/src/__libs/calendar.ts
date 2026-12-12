@@ -65,11 +65,11 @@ export const isDayInRange = (day: Date, range: DateRange) => {
 }
 
 /**
- * Текст поля даты `дд-мм-гггг` и обратно: дата — полночь по местному времени, несуществующая дата (`31-02-2026`)
+ * Текст поля даты `дд.мм.гггг` и обратно: дата — полночь по местному времени, несуществующая дата (`31.02.2026`)
  * и недобранный текст — `null`.
  */
 export const dateInput = {
-  char: '-',
+  char: '.',
   toString: (value: Date | null): string => {
     if (value) {
       const day = formatTime(value.getDate())

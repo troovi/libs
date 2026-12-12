@@ -8,7 +8,7 @@ import { dateInput, useDayDisableCheker } from '../__libs/calendar'
 import type { DateRange } from '../types'
 
 /**
- * Текст поля — две даты через тире, `дд-мм-гггг — дд-мм-гггг`. Диапазон из текста — обе даты существуют и начало
+ * Текст поля — две даты через тире, `дд.мм.гггг — дд.мм.гггг`. Диапазон из текста — обе даты существуют и начало
  * не позже конца; однодневный диапазон — одна дата дважды.
  */
 const rangeInput = {
@@ -189,7 +189,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
         onClick={handleRootClick}
         onValueChange={handleInputChange}
         onBlur={handleInputBlur}
-        mask="99-99-9999 — 99-99-9999"
+        mask="99.99.9999 — 99.99.9999"
         rightElement={
           <SelectRightElements
             aside={typeof aside === 'function' ? aside(shownValue) : aside}

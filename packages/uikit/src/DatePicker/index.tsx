@@ -199,14 +199,14 @@ const CustomDatePicker = (props: VariantProps) => {
         onClick={handleRootClick}
         onValueChange={handleInputChange}
         onBlur={handleInputBlur}
-        mask={'99-99-9999'}
+        mask={'99.99.9999'}
         rightElement={
           <SelectRightElements
             aside={renderAside(aside, shownValue)}
             clearButton={clearButton}
             clearButtonIcon={clearButtonIcon}
             disabled={disabled}
-            value={Boolean(removeDigits(inputValue, ['-', '_']))}
+            value={Boolean(removeDigits(inputValue, [dateInput.char, '_']))}
             onClear={handleClear}
           />
         }
