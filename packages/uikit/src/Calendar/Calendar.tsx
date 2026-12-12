@@ -1,8 +1,6 @@
-import { getDayIndex, weeks } from '../__utils/utils'
 import { CalendarHeader } from './CalendarHeader'
+import { CalendarDays } from './CalendarDays'
 import { useCalendar } from '../__hooks/useCalendar'
-import { attr } from '@companix/utils-browser'
-import { isSameDate } from '../__libs/calendar'
 import { useLayoutEffect } from 'react'
 
 export interface CalendarProps {
@@ -104,8 +102,6 @@ export const Calendar = (props: CalendarProps) => {
   }, [time])
 
   const viewDate = externalViewDate ?? internalViewDate
-  const days = getGridDays(viewDate, showNeighboringMonth)
-  const now = new Date()
 
   return (
     <div className="calendar">
@@ -118,87 +114,13 @@ export const Calendar = (props: CalendarProps) => {
         isMonthDisabled={isMonthDisabled}
         isYearDisabled={isYearDisabled}
       />
-      <div className="calendar-names">
-        {weeks.map((name, i) => (
-          <div className="calendar-name" key={`week-name-${i}`}>
-            {name}
-          </div>
-        ))}
-      </div>
-      <div className="calendar-days">
-        {days.map((day, i) => {
-          if (!day) {
-            return <div className="calendar-day" data-void key={`void-${i}`} />
-          }
-
-          return (
-            <CalendarDay
-              day={day.date.getDate()}
-              key={day.date.getTime()}
-              outside={day.isOutside}
-              disabled={isDayDisabled(day.date)}
-              selected={Boolean(value && isSameDate(value, day.date))}
-              today={isSameDate(day.date, now)}
-              onSelect={() => onChange?.(day.date)}
-            />
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-interface GridDay {
-  date: Date
-  /** День соседнего месяца. */
-  isOutside: boolean
-}
-
-/**
- * Ячейки сетки месяца по неделям с понедельника. Дни соседних месяцев дополняют первую и последнюю недели с
- * `showNeighboringMonth`, без него перед первым днём — пустые ячейки (`null`).
- */
-const getGridDays = (viewDate: Date, showNeighboringMonth?: boolean): (GridDay | null)[] => {
-  const year = viewDate.getFullYear()
-  const month = viewDate.getMonth()
-  const leading = getDayIndex(new Date(year, month, 1).getDay())
-  const count = new Date(year, month + 1, 0).getDate()
-  const trailing = showNeighboringMonth ? (7 - ((leading + count) % 7)) % 7 : 0
-
-  return Array.from({ length: leading + count + trailing }, (_, index) => {
-    const date = new Date(year, month, index - leading + 1)
-    const isOutside = date.getMonth() !== month
-
-    return isOutside && !showNeighboringMonth ? null : { date, isOutside }
-  })
-}
-
-interface CalendarDayProps {
-  day: number
-  outside?: boolean
-  disabled?: boolean
-  selected?: boolean
-  today?: boolean
-  onSelect?: () => void
-}
-
-const CalendarDay = ({ day, outside, disabled, selected, today, onSelect }: CalendarDayProps) => {
-  const handleClick = () => {
-    if (!disabled) {
-      onSelect?.()
-    }
-  }
-
-  return (
-    <div
-      className="calendar-day"
-      data-outside={attr(outside)}
-      data-disabled={attr(disabled)}
-      data-selected={attr(selected)}
-      data-today={attr(today)}
-      onClick={handleClick}
-    >
-      <span className="calendar-day-number">{day}</span>
+      <CalendarDays
+        viewDate={viewDate}
+        value={value && { start: value, end: value }}
+        showNeighboringMonth={showNeighboringMonth}
+        isDayDisabled={isDayDisabled}
+        onDayChange={(day) => onChange?.(day)}
+      />
     </div>
   )
 }

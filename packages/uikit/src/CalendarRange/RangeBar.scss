@@ -1,0 +1,98 @@
+@use '../mixins.scss';
+
+// плашки дат начала и завершения над сеткой дней; цвета по умолчанию — из ключей календаря, тема заменяет их
+// ключами `range-bar_*`
+.range-bar {
+  // ширину задаёт сетка дней: длинная подпись не раздвигает календарь, а обрезается
+  contain: inline-size;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 4px;
+
+  @include mixins.use-styles(range-bar);
+
+  // подпись — во всю ширину плашки, дата и крестик — строкой под ней
+  &-label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 6px 8px 6px 10px;
+    border-radius: mixins.get-style(calendar, day, border-radius);
+    background-color: color-mix(
+      in srgb,
+      #{mixins.get-style(calendar, day, hover, background)} 50%,
+      transparent
+    );
+
+    @include mixins.use-styles(range-bar, label);
+
+    // плашка даты, которую выберет следующий клик
+    &[data-active] {
+      box-shadow: inset 0 0 0 1px mixins.get-style(calendar, day, selected, background);
+
+      @include mixins.use-styles(range-bar, label, active);
+    }
+
+    &-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    &-title,
+    &-value {
+      @include mixins.truncate-text();
+    }
+
+    &-title {
+      font-size: 12px;
+      line-height: 14px;
+      color: mixins.get-style(calendar, name, color);
+
+      @include mixins.use-styles(range-bar, label, title);
+    }
+
+    &-value {
+      flex: 1;
+      font-size: 14px;
+      line-height: 18px;
+
+      @include mixins.use-styles(range-bar, label, value);
+    }
+
+    &[data-empty] &-value {
+      color: mixins.get-style(calendar, name, color);
+
+      @include mixins.use-styles(range-bar, label, placeholder);
+    }
+
+    // кнопка 22px, а в строке занимает 18px — высоту даты: отрицательные поля расширяют область нажатия
+    &-clear {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin: -2px -4px -2px 0;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: none;
+      color: mixins.get-style(calendar, name, color);
+      cursor: pointer;
+
+      @include mixins.use-styles(range-bar, label, clear);
+
+      // на сенсорном экране :hover залипает после касания — подсветка только у устройств с наведением
+      @media (hover: hover) {
+        &:hover {
+          background-color: mixins.get-style(calendar, day, hover, background);
+
+          @include mixins.use-styles(range-bar, label, clear, hover);
+        }
+      }
+    }
+  }
+}

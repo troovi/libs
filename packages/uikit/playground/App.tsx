@@ -13,6 +13,8 @@ import { TextAreaExample } from './text-area'
 import { SelectTagsExample } from './select-tags'
 import { DateInputExample } from './date-input'
 import { DatePickerExample } from './date-picker'
+import { CalendarRangeExample } from './calendar-range'
+import { DateRangePickerExample } from './date-range-picker'
 import { SwitchExample } from './switch'
 import { DialogAlertExample } from './dialog-alert'
 import { DrawerExample } from './drawer'
@@ -101,6 +103,12 @@ const AppLayout = () => {
         </Example>
         <Example name="DatePicker">
           <DatePickerExample />
+        </Example>
+        <Example name="CalendarRange">
+          <CalendarRangeExample />
+        </Example>
+        <Example name="DateRangePicker">
+          <DateRangePickerExample />
         </Example>
         <Example name="TimePicker">
           <TimePickerExample />

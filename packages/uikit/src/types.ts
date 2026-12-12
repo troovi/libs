@@ -18,3 +18,11 @@ export interface TimeFormat {
   hours: number
   minutes: number
 }
+
+/**
+ * Диапазон дат, концы включительно; однодневный диапазон — `start` и `end` в один день.
+ */
+export interface DateRange {
+  start: Date
+  end: Date
+}

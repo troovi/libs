@@ -1,5 +1,7 @@
 import { CalendarProps } from '../Calendar/Calendar'
 import { useCallback, useMemo } from 'react'
+import { formatTime, getNum } from '@companix/utils-js'
+import type { DateRange } from '../types'
 
 export const isSameDate = (d1: Date, d2: Date): boolean => {
   return (
@@ -53,6 +55,56 @@ export const endOfDay = (date: Date): Date => {
   const result = new Date(date)
   result.setHours(23, 59, 59, 999)
   return result
+}
+
+/**
+ * День попадает в диапазон: концы включительно, время дат не учитывается.
+ */
+export const isDayInRange = (day: Date, range: DateRange) => {
+  return startOfDay(range.start) <= day && day <= endOfDay(range.end)
+}
+
+/**
+ * Текст поля даты `дд-мм-гггг` и обратно: дата — полночь по местному времени, несуществующая дата (`31-02-2026`)
+ * и недобранный текст — `null`.
+ */
+export const dateInput = {
+  char: '-',
+  toString: (value: Date | null): string => {
+    if (value) {
+      const day = formatTime(value.getDate())
+      const month = formatTime(value.getMonth() + 1)
+      const year = value.getFullYear()
+
+      return [day, month, year].join(dateInput.char)
+    }
+
+    return ''
+  },
+  toValue: (input: string): Date | null => {
+    const values = input.split(dateInput.char)
+
+    if (values.length === 3) {
+      const [day, month, year] = [getNum(values[0]), getNum(values[1]), getNum(values[2])]
+
+      if (day && month && year) {
+        const date = new Date(year, month - 1, day)
+
+        if (date.getFullYear() === year && date.getDate() === day && date.getMonth() === month - 1) {
+          return date
+        }
+      }
+    }
+
+    return null
+  }
+}
+
+/**
+ * Диапазон между двумя днями в порядке дат: второй выбранный день может быть раньше первого.
+ */
+export const rangeBetween = (day: Date, otherDay: Date) => {
+  return day <= otherDay ? { start: day, end: otherDay } : { start: otherDay, end: day }
 }
 
 /**
@@ -128,13 +180,15 @@ export const setMonth = (date: Date, month: number): Date => {
 
 // custom
 
-interface DisableOptions
-  extends Pick<
-    CalendarProps,
-    'disableFuture' | 'disablePast' | 'maxDateTime' | 'minDateTime' | 'shouldDisableDate'
-  > {}
+/**
+ * Ограничения выбора дня — общие у календарей и полей даты.
+ */
+export interface DayDisableOptions extends Pick<
+  CalendarProps,
+  'disableFuture' | 'disablePast' | 'maxDateTime' | 'minDateTime' | 'shouldDisableDate'
+> {}
 
-export const createDayDisableChecker = (options: DisableOptions) => {
+export const createDayDisableChecker = (options: DayDisableOptions) => {
   const { disableFuture, disablePast, maxDateTime, minDateTime, shouldDisableDate } = options
 
   return (day: Date, withTime?: boolean) => {
@@ -160,7 +214,7 @@ export const createDayDisableChecker = (options: DisableOptions) => {
   }
 }
 
-export const useDayDisableCheker = (options: DisableOptions) => {
+export const useDayDisableCheker = (options: DayDisableOptions) => {
   const isDayDisabled = useMemo(() => {
     return createDayDisableChecker(options)
   }, [

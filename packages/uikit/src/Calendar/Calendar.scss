@@ -1,5 +1,13 @@
 @use '../mixins.scss';
 
+// край полосы диапазона или подсказки скругляется, как сам день
+@mixin band-edge($side) {
+  $radius: mixins.get-style(calendar, day, border-radius);
+
+  border-top-#{$side}-radius: $radius;
+  border-bottom-#{$side}-radius: $radius;
+}
+
 .calendar {
   @include mixins.use-styles(calendar);
 
@@ -63,65 +71,108 @@
     }
   }
 
-  &-names {
-    display: flex;
+  // названия дней недели — по колонкам сетки дней: в календаре шире своих дней они остаются над днями
+  &-names,
+  &-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
   }
 
   &-name {
     display: flex;
     align-items: center;
     justify-content: center;
+    justify-self: center;
 
     @include mixins.use-styles(calendar, name);
   }
 
-  &-days {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-  }
-
+  // ячейка дня — во всю колонку: на ней лежат полосы диапазона и подсказки, без зазоров между днями;
+  // сам день — квадрат `-box` посередине
   &-day {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
 
-    @include mixins.use-styles(calendar, day);
+    &-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
-    // день соседнего месяца (`showNeighboringMonth`) — приглушён, как недоступный, но выбирается
-    &[data-outside] {
+      @include mixins.use-styles(calendar, day);
+    }
+
+    // день соседнего месяца (`showNeighboringMonth`) приглушён, как недоступный, но выбирается
+    &[data-outside],
+    &[data-disabled] {
       @include mixins.use-styles(calendar, day, disabled);
     }
 
-    &:not([data-disabled]) {
+    &:not([data-disabled]):not([data-void]) {
       cursor: pointer;
+    }
 
+    // выбранный день держит свой цвет; день на полосе подсказки не подсвечивается — полоса и так
+    // идёт за курсором
+    &:not([data-disabled]):not([data-selected]):not([data-hinted]) {
+      // на сенсорном экране :hover залипает после касания — подсветка наведения только у устройств с наведением
       @media (hover: hover) {
-        &:hover {
+        &:hover .calendar-day-box {
           @include mixins.use-styles(calendar, day, hover);
         }
       }
 
-      &:active {
+      &:active .calendar-day-box {
         @include mixins.use-styles(calendar, day, active);
-      }
-
-      &[data-selected] {
-        @include mixins.use-styles(calendar, day, selected);
-
-        .calendar-day-number::after {
-          background-color: #ffffff;
-        }
-      }
-
-      &[data-void] {
-        background-color: unset;
-        cursor: default;
       }
     }
 
-    &[data-disabled] {
-      @include mixins.use-styles(calendar, day, disabled);
+    &:not([data-disabled])[data-selected] .calendar-day-box {
+      @include mixins.use-styles(calendar, day, selected);
+
+      .calendar-day-number::after {
+        background-color: #ffffff;
+      }
+    }
+
+    // полоса диапазона — цвет выбранного дня на просвет; тема заменяет его ключами `day_range_*`
+    &[data-in-range] {
+      background-color: color-mix(
+        in srgb,
+        #{mixins.get-style(calendar, day, selected, background)} 16%,
+        transparent
+      );
+
+      @include mixins.use-styles(calendar, day, range);
+    }
+
+    &[data-range-start] {
+      @include band-edge(left);
+    }
+
+    &[data-range-end] {
+      @include band-edge(right);
+    }
+
+    // полоса подсказки — над полосой диапазона и под днём, цвет наведения; тема заменяет его ключами
+    // `day_hint_*`
+    &[data-hinted]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: mixins.get-style(calendar, day, hover, background);
+
+      @include mixins.use-styles(calendar, day, hint);
+    }
+
+    &[data-hint-start]::before {
+      @include band-edge(left);
+    }
+
+    &[data-hint-end]::before {
+      @include band-edge(right);
     }
 
     &[data-today] {

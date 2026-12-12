@@ -90,7 +90,13 @@ export type { TextAreaProps } from './TextArea'
 
 export { DatePicker } from './DatePicker'
 export type { DatePickerProps } from './DatePicker'
+
+export { DateRangePicker } from './DateRangePicker'
+export type { DateRangePickerProps } from './DateRangePicker'
 export { Calendar } from './Calendar/Calendar'
+
+export { CalendarRange } from './CalendarRange'
+export type { CalendarRangeProps } from './CalendarRange'
 
 export { DateInput } from './DateInput'
 export type { DateInputProps } from './DateInput'

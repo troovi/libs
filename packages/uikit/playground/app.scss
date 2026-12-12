@@ -450,3 +450,11 @@ body {
 .theme-dark .select-card-trigger {
   border-color: #262626;
 }
+
+// календарь без поля — на поверхности поповера, в котором он обычно открывается
+.calendar-sample {
+  display: inline-flex;
+  border-radius: 8px;
+  background-color: var(--popover-bg);
+  box-shadow: var(--popover-shadow);
+}

@@ -2,43 +2,11 @@ import { Popover } from '../Popover'
 import { Input, InputProps } from '../Input/Input'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Calendar, CalendarProps } from '../Calendar/Calendar'
-import { useDayDisableCheker } from '../__libs/calendar'
-import { formatTime, getNum } from '@companix/utils-js'
+import { dateInput, useDayDisableCheker } from '../__libs/calendar'
+import { formatTime } from '@companix/utils-js'
 import { hasMouse } from '@companix/utils-browser'
 import { removeDigits } from '../__utils/utils'
 import { SelectRightElements } from '../Select/SelectRight'
-
-const dateInput = {
-  char: '-',
-  toString: (value: Date | null): string => {
-    if (value) {
-      const day = formatTime(value.getDate())
-      const month = formatTime(value.getMonth() + 1)
-      const year = value.getFullYear()
-
-      return [day, month, year].join(dateInput.char)
-    }
-
-    return ''
-  },
-  toValue: (input: string): Date | null => {
-    const values = input.split(dateInput.char)
-
-    if (values.length === 3) {
-      const [day, month, year] = [getNum(values[0]), getNum(values[1]), getNum(values[2])]
-
-      if (day && month && year) {
-        const date = new Date(year, month - 1, day)
-
-        if (date.getFullYear() === year && date.getDate() === day && date.getMonth() === month - 1) {
-          return date
-        }
-      }
-    }
-
-    return null
-  }
-}
 
 /** Значение нативного поля даты — `yyyy-mm-dd` по местному времени, без перевода в UTC. */
 const nativeInput = {

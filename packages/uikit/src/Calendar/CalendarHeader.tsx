@@ -68,13 +68,15 @@ export const CalendarHeader = ({
 
   // options
 
+  // год месяцев — тот, что показывает шапка: у календаря с внешним `viewDate` он может расходиться с годом
+  // внутреннего состояния календаря
   const months = useMemo((): Option<number>[] => {
     return getMonths(locale).map((option) => ({
       ...option,
       className: 'capitalize',
-      disabled: isMonthDisabled && isMonthDisabled(option.value)
+      disabled: isMonthDisabled && isMonthDisabled(option.value, currentYear)
     }))
-  }, [locale, isMonthDisabled])
+  }, [locale, isMonthDisabled, currentYear])
 
   const years = useMemo((): Option<number>[] => {
     return getYears(currentYear, 100).map((option) => ({
