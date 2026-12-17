@@ -9,8 +9,12 @@
 
   @include mixins.use-styles(segment-control);
 
+  // подложка — по ширине пунктов: они по своему тексту, и растянутый контейнер оставлял бы пустой хвост; растянуть
+  // на всю ширину — `flex: 1` или `width` у места использования
   &-container {
     box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
 
     @include mixins.use-styles(segment-control, container);
   }
